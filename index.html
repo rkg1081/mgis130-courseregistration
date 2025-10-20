@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIT Saunders College Course Registration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FBF7F4;
+            color: #4A3428;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #B85C38;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .courses-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filter-section {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .filter-section label {
+            font-weight: 600;
+            color: #4A3428;
+        }
+
+        .filter-section select {
+            padding: 0.5rem 1rem;
+            border: 2px solid #D4A574;
+            border-radius: 5px;
+            background-color: white;
+            color: #4A3428;
+            font-size: 1rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .filter-section select:focus {
+            outline: none;
+            border-color: #B85C38;
+        }
+
+        .course-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .course-item {
+            background-color: #F0E6DC;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .course-item:hover {
+            background-color: #7FC8BD;
+            color: white;
+            transform: translateX(5px);
+            border-color: #B85C38;
+        }
+
+        .course-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .course-code {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .course-credits {
+            background-color: #D4A574;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .course-item:hover .course-credits {
+            background-color: #B85C38;
+        }
+
+        .course-title {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .course-department {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .schedule-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 2rem;
+            height: fit-content;
+        }
+
+        .schedule-section h2 {
+            color: #B85C38;
+            margin-bottom: 1rem;
+            border-bottom: 3px solid #7FC8BD;
+            padding-bottom: 0.5rem;
+        }
+
+        .schedule-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .schedule-item {
+            background-color: #F0E6DC;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            border-left: 4px solid #7FC8BD;
+        }
+
+        .schedule-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .schedule-course-code {
+            font-weight: 700;
+            color: #B85C38;
+        }
+
+        .remove-btn {
+            background-color: #B85C38;
+            color: white;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .remove-btn:hover {
+            background-color: #a04a2a;
+        }
+
+        .total-credits {
+            background-color: #7FC8BD;
+            color: white;
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 3rem auto;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 700px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid #7FC8BD;
+            padding-bottom: 1rem;
+        }
+
+        .modal-title {
+            flex: 1;
+        }
+
+        .modal-title h2 {
+            color: #B85C38;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-title h3 {
+            color: #4A3428;
+            font-weight: 400;
+        }
+
+        .close-btn {
+            background-color: #B85C38;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .close-btn:hover {
+            background-color: #a04a2a;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-label {
+            font-weight: 700;
+            color: #B85C38;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-content {
+            color: #4A3428;
+            line-height: 1.6;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: #D4A574;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .prereq-badge {
+            background-color: #7FC8BD;
+        }
+
+        .add-to-schedule-btn {
+            background-color: #7FC8BD;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .add-to-schedule-btn:hover {
+            background-color: #6ab5a9;
+        }
+
+        .add-to-schedule-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            border-color: #D4A574;
+            color: #856404;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            border-color: #B85C38;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-section {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>RIT Saunders College of Business</h1>
+        <p>Course Registration System</p>
+    </header>
+
+    <div class="container">
+        <div class="courses-section">
+            <h2 style="color: #B85C38; margin-bottom: 1rem;">Available Courses</h2>
+            <div class="filter-section">
+                <label for="department-filter">Filter by Department:</label>
+                <select id="department-filter">
+                    <option value="all">All Departments</option>
+                </select>
+            </div>
+            <div class="course-list" id="course-list">
+                <!-- Courses will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <div class="schedule-section">
+            <h2>My Schedule</h2>
+            <div class="schedule-list" id="schedule-list">
+                <div class="empty-state">No courses added yet</div>
+            </div>
+            <div class="total-credits">
+                Total Credits: <span id="total-credits">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Details Modal -->
+    <div id="course-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h2 id="modal-course-code"></h2>
+                    <h3 id="modal-course-title"></h3>
+                </div>
+                <button class="close-btn" onclick="closeModal()">Close</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-alert"></div>
+                <div class="detail-section">
+                    <div class="detail-label">Credits</div>
+                    <div class="detail-content" id="modal-credits"></div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-content" id="modal-department"></div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-content" id="modal-description"></div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Prerequisites</div>
+                    <div class="detail-content" id="modal-prerequisites"></div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Terms Offered</div>
+                    <div class="detail-content" id="modal-terms"></div>
+                </div>
+            </div>
+            <button class="add-to-schedule-btn" id="add-course-btn">Add to My Schedule</button>
+        </div>
+    </div>
+
+    <script>
+        let coursesData = [];
+        let mySchedule = [];
+        let currentCourse = null;
+
+        // Load courses from JSON file
+        async function loadCourses() {
+            try {
+                const response = await fetch('rit_courses.json');
+                const data = await response.json();
+                coursesData = data.courses;
+                populateDepartmentFilter();
+                displayCourses(coursesData);
+            } catch (error) {
+                console.error('Error loading courses:', error);
+                document.getElementById('course-list').innerHTML = 
+                    '<div class="empty-state">Error loading courses. Please make sure rit_courses.json is in the same directory.</div>';
+            }
+        }
+
+        // Populate department filter dropdown
+        function populateDepartmentFilter() {
+            const departments = [...new Set(coursesData.map(course => course.department))].sort();
+            const filterSelect = document.getElementById('department-filter');
+            
+            departments.forEach(dept => {
+                const option = document.createElement('option');
+                option.value = dept;
+                option.textContent = dept;
+                filterSelect.appendChild(option);
+            });
+
+            filterSelect.addEventListener('change', function() {
+                const selectedDept = this.value;
+                if (selectedDept === 'all') {
+                    displayCourses(coursesData);
+                } else {
+                    const filtered = coursesData.filter(course => course.department === selectedDept);
+                    displayCourses(filtered);
+                }
+            });
+        }
+
+        // Display courses in the list
+        function displayCourses(courses) {
+            const courseList = document.getElementById('course-list');
+            
+            if (courses.length === 0) {
+                courseList.innerHTML = '<div class="empty-state">No courses found</div>';
+                return;
+            }
+
+            courseList.innerHTML = courses.map(course => `
+                <div class="course-item" onclick="showCourseDetails('${course.id}')">
+                    <div class="course-item-header">
+                        <span class="course-code">${course.courseCode}</span>
+                        <span class="course-credits">${course.credits} Credits</span>
+                    </div>
+                    <div class="course-title">${course.title}</div>
+                    <div class="course-department">${course.department}</div>
+                </div>
+            `).join('');
+        }
+
+        // Show course details modal
+        function showCourseDetails(courseId) {
+            const course = coursesData.find(c => c.id === courseId);
+            if (!course) return;
+
+            currentCourse = course;
+
+            document.getElementById('modal-course-code').textContent = course.courseCode;
+            document.getElementById('modal-course-title').textContent = course.title;
+            document.getElementById('modal-credits').textContent = `${course.credits} Credits`;
+            document.getElementById('modal-department').textContent = course.department;
+            document.getElementById('modal-description').textContent = course.description;
+            
+            // Prerequisites
+            const prereqContainer = document.getElementById('modal-prerequisites');
+            if (course.prerequisites.length === 0) {
+                prereqContainer.textContent = 'None';
+            } else {
+                prereqContainer.innerHTML = course.prerequisites.map(prereq => 
+                    `<span class="badge prereq-badge">${prereq}</span>`
+                ).join('');
+            }
+
+            // Terms
+            const termsContainer = document.getElementById('modal-terms');
+            termsContainer.innerHTML = course.terms.map(term => 
+                `<span class="badge">${term}</span>`
+            ).join('');
+
+            // Check if already in schedule
+            const addBtn = document.getElementById('add-course-btn');
+            const isInSchedule = mySchedule.some(c => c.id === course.id);
+            
+            if (isInSchedule) {
+                addBtn.textContent = 'Already in Schedule';
+                addBtn.disabled = true;
+            } else {
+                addBtn.textContent = 'Add to My Schedule';
+                addBtn.disabled = false;
+            }
+
+            // Check prerequisites
+            checkPrerequisites(course);
+
+            document.getElementById('course-modal').style.display = 'block';
+        }
+
+        // Check if prerequisites are met
+        function checkPrerequisites(course) {
+            const alertContainer = document.getElementById('modal-alert');
+            alertContainer.innerHTML = '';
+
+            if (course.prerequisites.length === 0) return;
+
+            const scheduledCourseCodes = mySchedule.map(c => c.courseCode);
+            const missingPrereqs = course.prerequisites.filter(prereq => 
+                !scheduledCourseCodes.includes(prereq)
+            );
+
+            if (missingPrereqs.length > 0) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        <strong>Prerequisites Required:</strong><br>
+                        This course requires the following prerequisites: ${missingPrereqs.join(', ')}<br>
+                        You can still add this course, but make sure to complete the prerequisites first.
+                    </div>
+                `;
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('course-modal').style.display = 'none';
+            currentCourse = null;
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('course-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Add course to schedule
+        document.getElementById('add-course-btn').addEventListener('click', function() {
+            if (!currentCourse) return;
+
+            const isInSchedule = mySchedule.some(c => c.id === currentCourse.id);
+            if (isInSchedule) return;
+
+            mySchedule.push(currentCourse);
+            updateScheduleDisplay();
+            closeModal();
+        });
+
+        // Update schedule display
+        function updateScheduleDisplay() {
+            const scheduleList = document.getElementById('schedule-list');
+            
+            if (mySchedule.length === 0) {
+                scheduleList.innerHTML = '<div class="empty-state">No courses added yet</div>';
+                document.getElementById('total-credits').textContent = '0';
+                return;
+            }
+
+            scheduleList.innerHTML = mySchedule.map(course => `
+                <div class="schedule-item">
+                    <div class="schedule-item-header">
+                        <span class="schedule-course-code">${course.courseCode}</span>
+                        <button class="remove-btn" onclick="removeCourse('${course.id}')">Remove</button>
+                    </div>
+                    <div style="font-size: 0.9rem; margin-bottom: 0.25rem;">${course.title}</div>
+                    <div style="font-size: 0.85rem; opacity: 0.8;">${course.credits} Credits</div>
+                </div>
+            `).join('');
+
+            const totalCredits = mySchedule.reduce((sum, course) => sum + course.credits, 0);
+            document.getElementById('total-credits').textContent = totalCredits;
+        }
+
+        // Remove course from schedule
+        function removeCourse(courseId) {
+            mySchedule = mySchedule.filter(c => c.id !== courseId);
+            updateScheduleDisplay();
+        }
+
+        // Initialize the app
+        loadCourses();
+    </script>
+</body>
+</html>
